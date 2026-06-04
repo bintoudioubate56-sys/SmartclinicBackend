@@ -1,6 +1,8 @@
+import dotenv from 'dotenv'
+dotenv.config() // ── DOIT ÊTRE EN PREMIER avant tous les autres imports ──
+
 import express from 'express'
 import cors from 'cors'
-import dotenv from 'dotenv'
 
 import authRoutes from './routes/auth.js'
 import userRoutes from './routes/users.js'
@@ -12,8 +14,8 @@ import uploadRoutes from './routes/upload.js'
 import ordonnanceRoutes from './routes/ordonnances.js'
 import structureRoutes from './routes/structures.js'
 import cliniqueRoutes from './routes/cliniques.js'
-dotenv.config()
-
+import disponibilitesRoutes from './routes/disponibilites.js'
+import avisRoutes from './routes/avis.js'
 const app = express()
 const PORT = process.env.PORT || 5000
 
@@ -39,6 +41,9 @@ app.use('/api/upload', uploadRoutes)
 app.use('/api/ordonnances', ordonnanceRoutes)
 app.use('/api/structures', structureRoutes)
 app.use('/api/cliniques', cliniqueRoutes)
+app.use('/api/disponibilites', disponibilitesRoutes)
+app.use('/api/avis', avisRoutes)
+
 // ── ROUTE TEST ──
 app.get('/', (req, res) => {
   res.json({

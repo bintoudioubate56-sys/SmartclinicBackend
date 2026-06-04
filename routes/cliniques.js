@@ -4,6 +4,19 @@ import { verifyToken, requireRole } from '../middleware/auth.js'
 
 const router = express.Router()
 
+// ── TOUTES LES CLINIQUES (patient peut accéder) ──
+router.get('/', verifyToken, async (req, res) => {
+  try {
+    const [cliniques] = await pool.execute(
+      'SELECT id, nom, adresse, telephone, ville FROM cliniques ORDER BY nom ASC'
+    )
+    res.json({ cliniques })
+  } catch (err) {
+    res.status(500).json({ message: 'Erreur serveur.' })
+  }
+})
+
+// ── MA CLINIQUE (admin seulement) ──
 router.get('/me', verifyToken, requireRole('admin'), async (req, res) => {
   try {
     const clinique_id = req.user.clinique_id || 1

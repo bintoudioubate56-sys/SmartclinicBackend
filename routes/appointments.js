@@ -3,6 +3,7 @@ import {
   getAllAppointments,
   getAppointmentById,
   getAppointmentsByDoctor,
+  getMyAppointments,      // ← ajouter
   createAppointment,
   updateAppointment,
   deleteAppointment
@@ -12,6 +13,7 @@ import { verifyToken, requireRole } from '../middleware/auth.js'
 const router = express.Router()
 
 router.get('/', verifyToken, requireRole('admin', 'doctor', 'receptionist'), getAllAppointments)
+router.get('/my', verifyToken, requireRole('patient'), getMyAppointments)
 router.get('/:id', verifyToken, getAppointmentById)
 router.get('/doctor/:doctorId', verifyToken, requireRole('admin', 'doctor'), getAppointmentsByDoctor)
 router.post('/', verifyToken, requireRole('admin', 'receptionist', 'patient'), createAppointment)

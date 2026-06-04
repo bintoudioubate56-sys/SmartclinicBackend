@@ -30,8 +30,21 @@ router.post('/', verifyToken, requireRole('doctor'), async (req, res) => {
 })
 
 // Récupérer toutes les ordonnances
-router.get('/', verifyToken, requireRole('doctor'), async (req, res) => {
+router.get('/', verifyToken, requireRole('doctor', 'admin'), async (req, res) => {
   try {
+    const { role, clinique_id, id: user_id } = req.user
+
+    let whereClause = ''
+    let params = []
+
+    if (role === 'admin') {
+      whereClause = 'WHERE u2.clinique_id = ?'
+      params = [clinique_id]
+    } else if (role === 'doctor') {
+      whereClause = 'WHERE o.doctor_id = ?'
+      params = [user_id]
+    }
+
     const [rows] = await pool.execute(`
       SELECT o.*,
         u1.nom AS patient_nom, u1.prenom AS patient_prenom,
@@ -40,8 +53,10 @@ router.get('/', verifyToken, requireRole('doctor'), async (req, res) => {
       JOIN patients p ON o.patient_id = p.id
       JOIN users u1 ON p.user_id = u1.id
       JOIN users u2 ON o.doctor_id = u2.id
+      ${whereClause}
       ORDER BY o.created_at DESC
-    `)
+    `, params)
+
     res.json({ ordonnances: rows })
   } catch (err) {
     res.status(500).json({ message: 'Erreur serveur.' })

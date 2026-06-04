@@ -4,19 +4,28 @@ import pool from '../config/database.js'
 // ── TOUS LES UTILISATEURS (filtrés par clinique) ──
 export const getAllUsers = async (req, res) => {
   try {
-    const clinique_id = req.user.clinique_id
     const isAdmin = req.user.role === 'admin'
+    const roleFilter = req.query.role
+    const cliniqueFilter = isAdmin ? req.user.clinique_id : req.query.clinique_id
 
-    // L'admin voit seulement les users de SA clinique
-    const query = isAdmin
-      ? 'SELECT id, nom, prenom, email, role, clinique_id, created_at FROM users WHERE clinique_id = ? ORDER BY created_at DESC'
-      : 'SELECT id, nom, prenom, email, role, clinique_id, created_at FROM users ORDER BY created_at DESC'
+    let query = 'SELECT id, nom, prenom, email, role, clinique_id, created_at FROM users'
+    const params = []
+    const conditions = []
 
-    const params = isAdmin ? [clinique_id] : []
+    if (cliniqueFilter) {
+      conditions.push('clinique_id = ?')
+      params.push(cliniqueFilter)
+    }
+    if (roleFilter) {
+      conditions.push('role = ?')
+      params.push(roleFilter)
+    }
+    if (conditions.length > 0) query += ' WHERE ' + conditions.join(' AND ')
+    query += ' ORDER BY created_at DESC'
+
     const [users] = await pool.execute(query, params)
     res.status(200).json({ users })
   } catch (err) {
-    console.error('Erreur getAllUsers :', err)
     res.status(500).json({ message: 'Erreur serveur.' })
   }
 }
